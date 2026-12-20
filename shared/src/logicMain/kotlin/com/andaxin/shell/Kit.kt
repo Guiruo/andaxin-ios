@@ -129,7 +129,7 @@ fun Modifier.pressClick(enabled: Boolean = true, shrink: Boolean = true, onClick
                 if (t > 0.001f) {
                     drawRoundRect(
                         color = Color.White.copy(alpha = glow * t),
-                        cornerRadius = CornerRadius(minOf(size.height / 2f, 16.dp.toPx())),
+                        cornerRadius = CornerRadius(minOf(size.height / 2f, Radius.Card.toPx())),
                     )
                 }
             } else Modifier
@@ -208,10 +208,22 @@ fun Sheet(
 ) {
     val ink = LocalInk.current
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().drawWithContent {
+            drawContent()
+            // 玻璃卡的描边：浅色白边 + 发丝线，深色只留发丝线，不加投影不加光晕
+            drawRoundRect(
+                color = ink.hairline,
+                cornerRadius = CornerRadius(Radius.Card.toPx()),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
+            )
+        },
         cornerRadius = Radius.Card,
         insideMargin = PaddingValues(Rhythm.cardPad),
-        colors = CardColors(color = tint, contentColor = ink.strong),
+        // 半透明玻璃底：透一点纸色进来，卡与底之间靠描边分层，不靠投影
+        colors = CardColors(
+            color = tint.copy(alpha = if (ink.dark) 0.92f else 0.88f),
+            contentColor = ink.strong,
+        ),
         content = content,
     )
 }
