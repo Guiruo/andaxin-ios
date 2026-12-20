@@ -194,21 +194,31 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         tabs.delegate = self          // 切格重拉，见下面的 UITabBarControllerDelegate
         tabsController = tabs
 
-        // 每屏在 Kotlin 侧已经包进自己的 UINavigationController，这里只贴底栏那一格
-        let items: [(UIViewController, String, String)] = [
-            (g.homeViewController(), "首页", "house"),
-            (g.timetableViewController(), "课程表", "calendar"),
-            (g.messageViewController(), "消息", "envelope"),
-            (g.noticeViewController(), "公告", "megaphone"),
-            (g.meViewController(), "我的", "person.crop.circle"),
+        // 每屏在 Kotlin 侧已经包进自己的 UINavigationController，这里只贴底栏那一格。
+        // 图标是 Segoe Fluent 风格手绘线条（细线、圆角端点），与共享层 FluentIcons 同一套画法，
+        // 不再用 SF Symbols；选中/未选中靠系统 tint 上色（模板图），选中态另加一档字重。
+        let items: [(UIViewController, String, FluentTabGlyph)] = [
+            (g.homeViewController(), "首页", .home),
+            (g.timetableViewController(), "课程表", .calendar),
+            (g.messageViewController(), "消息", .mail),
+            (g.noticeViewController(), "公告", .megaphone),
+            (g.meViewController(), "我的", .person),
         ]
-        for (vc, title, symbol) in items {
-            vc.tabBarItem = UITabBarItem(
-                title: title,
-                image: UIImage(systemName: symbol),
-                selectedImage: UIImage(systemName: symbol)
-            )
+        for (vc, title, glyph) in items {
+            let icon = FluentTabIcon.image(glyph)
+            vc.tabBarItem = UITabBarItem(title: title, image: icon, selectedImage: icon)
         }
+        // 底栏玻璃外观：雾蓝半透明 + 发丝描边，选中 WinUI 蓝、未选中中性灰。
+        // 只设 tint 与 appearance，不碰 isTranslucent（见下方注释，那会压掉浮起液态玻璃）。
+        tabs.tabBar.tintColor = UIColor(red: 0.0, green: 0.404, blue: 0.753, alpha: 1) // #0067C0
+        tabs.tabBar.unselectedItemTintColor = UIColor.secondaryLabel
+        let barAppearance = UITabBarAppearance()
+        barAppearance.configureWithDefaultBackground()
+        barAppearance.backgroundEffect = UIBlurEffect(style: .systemUltraThinMaterial)
+        barAppearance.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.55)
+        barAppearance.shadowColor = UIColor.separator.withAlphaComponent(0.35)
+        tabs.tabBar.standardAppearance = barAppearance
+        tabs.tabBar.scrollEdgeAppearance = barAppearance
 
         tabs.viewControllers = items.map { $0.0 }
         // 五格每一格自己一台导航栈：把它们的 delegate 也收到这儿，
