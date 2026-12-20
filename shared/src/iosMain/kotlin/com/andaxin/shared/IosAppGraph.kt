@@ -276,6 +276,14 @@ class IosAppGraph(documentsPath: String) : com.andaxin.feature.brief.BriefGraph 
         com.andaxin.core.settings.AppearanceStore(store)
     }
 
+    /** 本机自定义显示 ID（只存本机首选项，不上传）。 */
+    val identity: com.andaxin.core.settings.IdentityStore by lazy {
+        com.andaxin.core.settings.IdentityStore(store)
+    }
+
+    /** 本机头像（相册选图，存 Documents/avatar.jpg，只存本机）。 */
+    val avatar: IosAvatar by lazy { IosAvatar(files) }
+
     /**
      * 首页壁纸那一档，从同一份外观设置流出来。
      *

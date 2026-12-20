@@ -179,6 +179,7 @@ fun IosAppGraph.homeViewController(): UIViewController {
                         // 所以首页下半屏永远画四个「—」。安卓那侧 HomeTab 传的就是这四路，照搬。
                         loadExtras = { home.load() },
                         todoFeeds = listOf(affairList, toReadList, myAffairList, handledList),
+                        identity = identity,
                     ),
                     open = { key -> push(host, key) },
                 )
@@ -231,7 +232,8 @@ fun IosAppGraph.meViewController(): UIViewController {
                         who = this.who,
                         loadProfile = { profile.load() },
                         loadIntern = { home.intern() },
-                        avatar = null,
+                        avatar = avatar.deps,
+                        identity = identity,
                         entryIcon = null,
                         versionName = bundleVersion(),
                     ),
@@ -313,6 +315,8 @@ internal fun IosAppGraph.routeOf(host: UIViewController?, key: String): IosRoute
                     session = session,
                     who = this.who,
                     loadProfile = { profile.load() },
+                    avatar = avatar.deps,
+                    identity = identity,
                 ),
                 onBack = {},
             )
