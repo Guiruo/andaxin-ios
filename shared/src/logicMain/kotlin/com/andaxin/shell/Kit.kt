@@ -210,18 +210,28 @@ fun Sheet(
     Card(
         modifier = modifier.fillMaxWidth().drawWithContent {
             drawContent()
-            // 玻璃卡的描边：浅色白边 + 发丝线，深色只留发丝线，不加投影不加光晕
+            // 通透玻璃卡：外圈发丝线定形，内圈一线高光模拟玻璃边缘的折射，
+            // 不加投影不加光晕（CampusGlass 那种清透感靠透明度 + 描边，不靠阴影）
             drawRoundRect(
                 color = ink.hairline,
                 cornerRadius = CornerRadius(Radius.Card.toPx()),
                 style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
             )
+            drawRoundRect(
+                color = Color.White.copy(alpha = if (ink.dark) 0.10f else 0.55f),
+                topLeft = androidx.compose.ui.geometry.Offset(1.dp.toPx(), 1.dp.toPx()),
+                size = androidx.compose.ui.geometry.Size(
+                    size.width - 2.dp.toPx(), size.height - 2.dp.toPx(),
+                ),
+                cornerRadius = CornerRadius((Radius.Card - 1.dp).toPx()),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
+            )
         },
         cornerRadius = Radius.Card,
         insideMargin = PaddingValues(Rhythm.cardPad),
-        // 半透明玻璃底：透一点纸色进来，卡与底之间靠描边分层，不靠投影
+        // 高透明白玻璃底：浅色只留七成白、深色留八成深灰，底色透进来才有通透感
         colors = CardColors(
-            color = tint.copy(alpha = if (ink.dark) 0.92f else 0.88f),
+            color = tint.copy(alpha = if (ink.dark) 0.78f else 0.72f),
             contentColor = ink.strong,
         ),
         content = content,
