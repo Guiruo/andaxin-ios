@@ -16,12 +16,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,14 +44,12 @@ import androidx.compose.ui.unit.sp
 import com.andaxin.core.concurrency.todayDayOfWeek
 import com.andaxin.core.design.Gap
 import com.andaxin.core.design.LocalInk
-import com.andaxin.core.design.Radius
 import com.andaxin.core.design.Type
 import com.andaxin.core.schedule.LessonPeriods
 import com.andaxin.core.schedule.TimetableIcs
 import com.andaxin.feature.brief.BriefEnv
 import com.andaxin.core.schedule.shortRoom
 import com.andaxin.data.TimetableSlot
-import com.andaxin.shell.Chip
 import com.andaxin.shell.ErrorLine
 import com.andaxin.shell.Hairline
 import com.andaxin.shell.Refreshable
@@ -73,6 +71,18 @@ import kotlinx.datetime.plus
  */
 
 private val DAYS = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
+
+/*
+ * WinUI 3 / Fluent 令牌（只用在课表页）：Mica 分层靠明度差，8dp 小圆角，
+ * 实色卡 + 1dp 发丝描边，无投影无光晕。accent 是 WinUI 蓝 #0067C0，
+ * 深色下提亮为 Fluent 夜间 accent #4CC2FF 保证对比度。
+ */
+private fun winAccent(dark: Boolean) = if (dark) Color(0xFF4CC2FF) else Color(0xFF0067C0)
+private fun winCard(dark: Boolean) = if (dark) Color(0xFF2C2C2C) else Color(0xFFFBFBFB)
+private fun winLayer(dark: Boolean) = if (dark) Color(0xFF202020) else Color(0xFFF3F3F3)
+private fun winStroke(dark: Boolean) = if (dark) Color(0xFF3A3A3A) else Color(0xFFE5E5E5)
+private val WinRadius = RoundedCornerShape(8.dp)
+private val WinRadiusSm = RoundedCornerShape(6.dp)
 
 /** 每节课的起止时刻。表在 `LessonPeriods` 里，和首页"下一节"共用一份。 */
 private val PERIOD_TIMES = LessonPeriods.START_AT
@@ -161,7 +171,7 @@ fun TimetableScreen(deps: TimetableDeps, modifier: Modifier = Modifier) {
                 Text(
                     text = if (showDayMode) "看整周" else "只看今天",
                     fontSize = Type.meta,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = winAccent(ink.dark),
                     modifier = Modifier.pressClick(shrink = false) { showDayMode = !showDayMode }.padding(vertical = Gap.sm),
                 )
             }
@@ -175,14 +185,14 @@ fun TimetableScreen(deps: TimetableDeps, modifier: Modifier = Modifier) {
             val shownWeek = if (state.now == 0) 0 else state.now + state.weekOffset
             if (state.weeks.isEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(Gap.sm)) {
-                    Chip("本周", state.weekOffset == 0) { deps.model.load(0) }
-                    Chip("下周", state.weekOffset == 1) { deps.model.load(1) }
+                    WeekSegment("本周", state.weekOffset == 0) { deps.model.load(0) }
+                    WeekSegment("下周", state.weekOffset == 1) { deps.model.load(1) }
                 }
             } else {
                 val weekList = rememberLazyListState()
-                LazyRow(state = weekList, horizontalArrangement = Arrangement.spacedBy(Gap.sm)) {
+                LazyRow(state = weekList, horizontalArrangement = Arrangement.spacedBy(Gap.xs)) {
                     items(state.weeks, key = { it }) { w ->
-                        Chip(cnWeek(w), w == shownWeek) { deps.model.load(w - state.now) }
+                        WeekSegment(cnWeek(w), w == shownWeek) { deps.model.load(w - state.now) }
                     }
                 }
                 LaunchedEffect(state.weeks, state.now) {
@@ -203,7 +213,7 @@ fun TimetableScreen(deps: TimetableDeps, modifier: Modifier = Modifier) {
                     Text(
                         text = "导出这份课表（.ics）",
                         fontSize = Type.meta,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = winAccent(ink.dark),
                         modifier = Modifier
                             .pressClick(shrink = false) {
                                 val name = TimetableIcs.fileName(shownWeek, state.weekOffset)
@@ -233,7 +243,7 @@ fun TimetableScreen(deps: TimetableDeps, modifier: Modifier = Modifier) {
                         Text(
                             text = "导入到日程",
                             fontSize = Type.meta,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = winAccent(ink.dark),
                             modifier = Modifier
                                 .pressClick(shrink = false) {
                                     calendarSeam(
@@ -296,15 +306,16 @@ fun TimetableScreen(deps: TimetableDeps, modifier: Modifier = Modifier) {
 @Composable
 private fun RunNote(runs: List<TimetableSlot>) {
     val ink = LocalInk.current
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = winAccent(ink.dark)
     val days = runs.map { it.day }.distinct().sorted()
         .joinToString("、") { DAYS.getOrElse(it - 1) { "周?" } }
     val room = runs.firstOrNull { it.room.isNotBlank() }?.room.orEmpty()
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(Radius.field)
-            .background(accent.copy(alpha = if (ink.dark) 0.14f else 0.07f))
+            .clip(WinRadius)
+            .background(winCard(ink.dark), WinRadius)
+            .border(1.dp, winStroke(ink.dark), WinRadius)
             .padding(horizontal = Gap.md, vertical = Gap.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -344,7 +355,7 @@ private fun Grid(
     courseColors: Map<String, Int>,
 ) {
     val ink = LocalInk.current
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = winAccent(ink.dark)
     // 表头第二行那个日期：这一周的周一 + (day-1)。官方那一版就是"周一 / 10-19"两行。
     val monday = remember(weekOffset) { LessonPeriods.weekMonday(offset = weekOffset) }
     // 色号是 model 那边从本机读回来的那张表（一门课一个号，换周不改），这里只对色板取色
@@ -363,18 +374,14 @@ private fun Grid(
 
     Row(
         Modifier.fillMaxWidth()
-            .clip(Radius.card)
-            .background(
-                if (ink.dark) Color.White.copy(alpha = 0.05f)
-                else Color.White.copy(alpha = 0.55f),
-                Radius.card,
-            )
-            .border(0.5.dp, ink.hairline, Radius.card)
+            .clip(WinRadius)
+            .background(winLayer(ink.dark), WinRadius)
+            .border(1.dp, winStroke(ink.dark), WinRadius)
             .padding(horizontal = 6.dp, vertical = 8.dp),
     ) {
         // 左列：先垫一个和星期头等高的占位，节次才对得齐 —— 这一处就是原来错位的根
         Column(Modifier.width(GUTTER.dp)) {
-            Spacer(Modifier.height(HEADER_HEIGHT.dp))
+            Spacer(Modifier.height((HEADER_HEIGHT + 5).dp))
             PERIOD_TIMES.forEachIndexed { i, start ->
                 /*
                  * 左边这格：**节次 + 开始 + 结束三行，全部贴这一格的上沿**。
@@ -393,14 +400,14 @@ private fun Grid(
                     ) {
                         val on = periodNow == i + 1
                         Box(
-                            Modifier.clip(Radius.pill)
-                                .background(if (on) accent.copy(alpha = 0.16f) else Color.Transparent)
+                            Modifier.clip(RoundedCornerShape(4.dp))
+                                .background(if (on) accent else Color.Transparent)
                                 .padding(horizontal = 5.dp, vertical = 1.dp),
                         ) {
                             Text(
                                 "${i + 1}", fontSize = Type.micro,
                                 fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                                color = if (on) accent else ink.faint,
+                                color = if (on) Color.White else ink.faint,
                             )
                         }
                         Text(start, fontSize = Type.tinier, color = ink.ghost)
@@ -422,19 +429,14 @@ private fun Grid(
             ) {
                 Column(
                     Modifier.fillMaxWidth().height(HEADER_HEIGHT.dp)
-                        .padding(horizontal = 3.dp, vertical = 2.dp)
-                        .clip(Radius.pill)
-                        .background(
-                            if (isToday) accent.copy(alpha = if (ink.dark) 0.22f else 0.14f)
-                            else Color.Transparent,
-                        ),
+                        .padding(horizontal = 3.dp, vertical = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(
                         text = DAYS.getOrElse(day - 1) { "周" },
                         fontSize = Type.micro,
-                        fontWeight = if (isToday) FontWeight.Medium else FontWeight.Normal,
+                        fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (isToday) accent else ink.muted,
                     )
                     // 日期是这一周的，不是今天的 —— 翻到下周时它会跟着走。
@@ -443,26 +445,18 @@ private fun Grid(
                     Text(
                         text = "${date.month.ordinal + 1}/${date.day}",
                         fontSize = Type.tinier,
-                        color = if (isToday) accent.copy(alpha = 0.8f) else ink.faint,
+                        color = if (isToday) accent else ink.faint,
                     )
                 }
-                // 今天这一列：只在课表格子那一段铺一层淡底，圆角收住，别连星期头一起糊。
-                // 底色走强调色而不是灰底 —— 夜里 `hairline` 是 8% 白，铺在 12 行高的整列上
-                // 就是一块灰板，比课格子本身还抢眼（10-21 凌晨深色扫屏实测）；
-                // 强调色压到百分之几只是"这一列被点了一下"。
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .then(
-                            if (isToday) Modifier
-                                .background(
-                                    accent.copy(alpha = if (ink.dark) 0.08f else 0.055f),
-                                    Radius.tag,
-                                )
-                                .border(0.5.dp, accent.copy(alpha = 0.22f), Radius.tag)
-                            else Modifier
-                        ),
-                ) {
+                // WinUI 式今天标记：表头 accent 蓝字 + 一根 2dp 下划线，不整列糊色。
+                Box(
+                    Modifier.width(18.dp).height(2.dp)
+                        .clip(RoundedCornerShape(1.dp))
+                        .background(if (isToday) accent else Color.Transparent)
+                        .align(Alignment.CenterHorizontally),
+                )
+                Spacer(Modifier.height(3.dp))
+                Column(Modifier.fillMaxWidth()) {
                     val list = byDay[day].orEmpty()
                     var cursor = 1
                     list.forEachIndexed { i, slot ->
@@ -496,27 +490,27 @@ private fun Grid(
 @Composable
 private fun CourseCell(slot: TimetableSlot, span: Int, now: Boolean, rowH: Dp, solid: Color) {
     val ink = LocalInk.current
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = winAccent(ink.dark)
     Row(
         Modifier
             .fillMaxWidth()
             .height(rowH * span - 3.dp)
             .padding(horizontal = 1.5.dp, vertical = 1.5.dp)
-            .clip(Radius.tag)
-            // 通透玻璃色块：课程色只留一层淡染，底色透进来，不再实心饱和块
-            .background(solid.copy(alpha = if (ink.dark) 0.30f else 0.16f), Radius.tag)
+            .clip(WinRadiusSm)
+            // WinUI SettingsCard 感：实色分层卡 + 发丝描边，颜色只走左侧 accent 色条
+            .background(if (now) accent.copy(alpha = if (ink.dark) 0.18f else 0.08f) else winCard(ink.dark), WinRadiusSm)
             .border(
-                width = if (now) 1.5.dp else 0.5.dp,
-                color = if (now) accent else solid.copy(alpha = if (ink.dark) 0.55f else 0.42f),
-                Radius.tag,
+                width = if (now) 1.5.dp else 1.dp,
+                color = if (now) accent else winStroke(ink.dark),
+                WinRadiusSm,
             )
             .padding(start = 4.dp, end = 3.dp, top = 3.dp, bottom = 2.dp),
     ) {
         // 左侧一根细色标认课，正文用墨色保证小字可读
         Box(
             Modifier.width(3.dp).fillMaxHeight()
-                .clip(Radius.pill)
-                .background(solid.copy(alpha = if (ink.dark) 0.9f else 0.75f)),
+                .clip(RoundedCornerShape(2.dp))
+                .background(solid),
         )
         Spacer(Modifier.width(3.dp))
         Column(Modifier.weight(1f)) {
@@ -553,18 +547,18 @@ private fun CourseCell(slot: TimetableSlot, span: Int, now: Boolean, rowH: Dp, s
  * 远看像同一门课的两个时间。
  */
 private val COURSE_COLORS = listOf(
-    Color(0xFF2E9BFF), // 天蓝
-    Color(0xFF14B8A6), // 青绿
-    Color(0xFFFF9F6E), // 暖橙
-    Color(0xFF7FA8DC), // 雾蓝
-    Color(0xFF5BC8A8), // 薄荷
-    Color(0xFFF2B84B), // 柔金
-    Color(0xFF8FB8E8), // 晴空
-    Color(0xFFEF8FA8), // 柔粉
-    Color(0xFF6EC6D8), // 湖蓝
-    Color(0xFFA8C686), // 嫩绿
-    Color(0xFFB8A8DC), // 淡雾紫蓝
-    Color(0xFF94A3B8), // 石板
+    Color(0xFF0067C0), // WinUI 蓝
+    Color(0xFFCA5010), // Fluent 橙
+    Color(0xFF038387), // 青
+    Color(0xFF8764B8), // 紫
+    Color(0xFF10893E), // 绿
+    Color(0xFFB4009E), // 品红
+    Color(0xFF0078D4), // 天蓝
+    Color(0xFFD83B01), // 锈红
+    Color(0xFF498205), // 草绿
+    Color(0xFF5C2E91), // 深紫
+    Color(0xFF004E8C), // 深蓝
+    Color(0xFF986F0B), // 赭金
 )
 
 /*
@@ -618,6 +612,25 @@ private fun DayList(slots: List<TimetableSlot>, today: Int, runs: List<Timetable
             }
         }
     }
+}
+
+/** WinUI 分段控件感的周选择：选中 accent 蓝底白字，未选分层灰 + 发丝描边，6dp 小圆角。 */
+@Composable
+private fun WeekSegment(text: String, picked: Boolean, onClick: () -> Unit) {
+    val ink = LocalInk.current
+    val accent = winAccent(ink.dark)
+    Text(
+        text = text,
+        fontSize = Type.meta,
+        fontWeight = if (picked) FontWeight.SemiBold else FontWeight.Normal,
+        color = if (picked) Color.White else ink.muted,
+        modifier = Modifier
+            .pressClick(onClick = onClick)
+            .clip(WinRadiusSm)
+            .background(if (picked) accent else winCard(ink.dark), WinRadiusSm)
+            .border(1.dp, if (picked) accent else winStroke(ink.dark), WinRadiusSm)
+            .padding(horizontal = Gap.md, vertical = Gap.sm),
+    )
 }
 
 /**
