@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +30,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.andaxin.feature.brief.BriefEnv
+import com.andaxin.core.design.FluentGlyph
+import com.andaxin.core.design.FluentIcon
 import com.andaxin.core.design.Gap
 import com.andaxin.core.design.LocalInk
 import com.andaxin.core.design.Palette
@@ -240,12 +243,33 @@ fun MeScreen(deps: MeDeps, open: (String) -> Unit = {}, modifier: Modifier = Mod
     }
 }
 
+/** 功能格 route → Segoe Fluent 风格字形。宿主没给画片（iOS）时用这一套，不再纯文字。 */
+private fun glyphOf(route: String?): FluentGlyph = when (route) {
+    "affair" -> FluentGlyph.Todo
+    "dorm" -> FluentGlyph.Dorm
+    "card" -> FluentGlyph.Card
+    "repair" -> FluentGlyph.Wrench
+    "aiclass" -> FluentGlyph.Play
+    "opencourse" -> FluentGlyph.Book
+    "group" -> FluentGlyph.People
+    "exam" -> FluentGlyph.Medal
+    "credit" -> FluentGlyph.Badge
+    "labor" -> FluentGlyph.Sprout
+    "holiday" -> FluentGlyph.Pin
+    "sport" -> FluentGlyph.Sport
+    "sport/records" -> FluentGlyph.History
+    "more" -> FluentGlyph.Grid
+    "theme" -> FluentGlyph.Sliders
+    "about" -> FluentGlyph.Info
+    else -> FluentGlyph.Grid
+}
+
 /**
- * 三列文字格。
+ * 三列功能格：图标在上、标题、副标题。
  *
- * 为什么不用图标：仓里只画了底栏那五枚 vector，剩下这些入口没有图标，
- * 硬凑一堆 emoji 或通用图形反而更花；先把"一屏看全"这件事做到。
- * （后来 android 端补了画片，走 [icon] 这个宿主槽递进来；iOS 没给就还是纯文字格。）
+ * 图标优先用宿主递进来的画片（android 的双色小图，走 [icon] 槽）；
+ * 宿主没给（iOS）就画共享层的 Segoe Fluent 风格线条图标，
+ * 颜色跟主题强调色走，深浅色都站得住，不再是纯文字格。
  */
 @Composable
 private fun EntryGrid(entries: List<Entry>, icon: (@Composable (key: String) -> Unit)?, open: (String) -> Unit) {
@@ -262,9 +286,15 @@ private fun EntryGrid(entries: List<Entry>, icon: (@Composable (key: String) -> 
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         if (icon != null && e.route != null) {
-                            Box(Modifier.size(22.dp)) { icon(e.route) }
-                            Spacer(Modifier.height(Gap.xs))
+                            Box(Modifier.size(24.dp)) { icon(e.route) }
+                        } else {
+                            FluentIcon(
+                                glyphOf(e.route),
+                                color = MaterialTheme.colorScheme.primary,
+                                size = 24.dp,
+                            )
                         }
+                        Spacer(Modifier.height(Gap.xs))
                         Text(
                             text = e.title,
                             fontSize = Type.body,
