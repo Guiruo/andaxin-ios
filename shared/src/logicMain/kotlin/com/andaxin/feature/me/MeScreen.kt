@@ -37,6 +37,7 @@ import com.andaxin.core.design.LocalInk
 import com.andaxin.core.design.Palette
 import com.andaxin.core.design.Radius
 import com.andaxin.core.design.Type
+import com.andaxin.core.settings.IdentityStore
 import com.andaxin.core.store.Session
 import com.andaxin.core.store.SessionStore
 import com.andaxin.core.store.WhoIs
@@ -80,6 +81,8 @@ class AvatarDeps(
     val note: StateFlow<String?> = MutableStateFlow(null),
     /** 进屏时宿主对一遍文件（app = AvatarStore.refresh），冷启动也能把上次那张读出来。 */
     val refresh: () -> Unit = {},
+    /** 恢复默认头像（删本机那张图）。null = 这一端没接。 */
+    val clear: (() -> Unit)? = null,
 )
 
 /**
@@ -104,6 +107,8 @@ class MeDeps(
     val entryIcon: (@Composable (key: String) -> Unit)? = null,
     /** 「关于」那一格的版本号（app = BuildConfig.VERSION_NAME）。 */
     val versionName: String = "",
+    /** 本机自定义显示 ID。null = 这一端没接，显示校方原值。 */
+    val identity: IdentityStore? = null,
 )
 
 /** 一个入口。原来的 icon/iconAccent 两张画片归了 [MeDeps.entryIcon]，key 就是 [route]。 */
@@ -158,6 +163,9 @@ fun MeScreen(deps: MeDeps, open: (String) -> Unit = {}, modifier: Modifier = Mod
     val avatar = deps.avatar
     LaunchedEffect(avatar) { avatar?.refresh() }
     val avatarPresent = avatar?.present?.collectAsState(false)?.value ?: false
+    // 本机自定义显示 ID：设了就优先显示它，没设退回校方姓名
+    val customId = deps.identity?.displayId?.collectAsState("")?.value.orEmpty()
+    val shownName = customId.ifBlank { session.userName }
 
     Column(
         modifier = modifier
@@ -185,7 +193,7 @@ fun MeScreen(deps: MeDeps, open: (String) -> Unit = {}, modifier: Modifier = Mod
                     avatar.draw(40.dp)
                 } else {
                     Text(
-                        text = session.userName.firstOrNull()?.toString() ?: "安",
+                        text = shownName.firstOrNull()?.toString() ?: "安",
                         fontSize = Type.title,
                         color = if (session.loggedIn) ink.strong else ink.muted,
                     )
@@ -195,7 +203,7 @@ fun MeScreen(deps: MeDeps, open: (String) -> Unit = {}, modifier: Modifier = Mod
             Column(Modifier.weight(1f)) {
                 Text(
                     text = when {
-                        session.loggedIn -> session.userName.ifBlank { session.account }
+                        session.loggedIn -> shownName.ifBlank { session.account }
                         session.browsing -> "未登录，看的是占位数据"
                         else -> "未登录"
                     },

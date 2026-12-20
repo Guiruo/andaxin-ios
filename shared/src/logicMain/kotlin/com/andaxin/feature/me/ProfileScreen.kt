@@ -29,6 +29,7 @@ import com.andaxin.core.design.LocalInk
 import com.andaxin.core.design.Palette
 import com.andaxin.core.design.Radius
 import com.andaxin.core.design.Type
+import com.andaxin.core.settings.IdentityStore
 import com.andaxin.core.store.Session
 import com.andaxin.core.store.SessionStore
 import com.andaxin.core.store.WhoIs
@@ -40,6 +41,9 @@ import com.andaxin.shell.Sheet
 import com.andaxin.shell.pressClick
 import com.andaxin.shell.rememberArmConfirm
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 
 /*
  * 平移注：从 app 的 `feature/me/ProfileScreen.kt` 搬进共享层（底栏五格那批）。
@@ -57,6 +61,8 @@ class ProfileDeps(
     val loadProfile: suspend () -> Result<Profile>,
     /** 本机头像那一格。null = 这一端还没接头像，画名字首字的兜底。 */
     val avatar: AvatarDeps? = null,
+    /** 本机自定义显示 ID。null = 这一端没接，不画编辑区。 */
+    val identity: IdentityStore? = null,
 )
 
 /**
@@ -85,6 +91,9 @@ fun ProfileScreen(deps: ProfileDeps, onBack: () -> Unit) {
     LaunchedEffect(avatar) { avatar?.refresh() }
     val avatarPresent = avatar?.present?.collectAsState(false)?.value ?: false
     val avatarNote = avatar?.note?.collectAsState()?.value
+    val customId = deps.identity?.displayId?.collectAsState("")?.value.orEmpty()
+    var idDraft by remember(customId) { mutableStateOf(customId) }
+    val shownName = customId.ifBlank { session.userName }
 
     LaunchedEffect(session.generation, session.loggedIn) {
         loading = true
@@ -117,7 +126,7 @@ fun ProfileScreen(deps: ProfileDeps, onBack: () -> Unit) {
                     avatar.draw(88.dp)
                 } else {
                     Text(
-                        text = session.userName.firstOrNull()?.toString() ?: "安",
+                        text = shownName.firstOrNull()?.toString() ?: "安",
                         fontSize = Type.display,
                         fontWeight = FontWeight.Medium,
                         color = if (session.loggedIn) ink.strong else ink.muted,
@@ -135,7 +144,7 @@ fun ProfileScreen(deps: ProfileDeps, onBack: () -> Unit) {
 
             Spacer(Modifier.height(Gap.lg))
             Text(
-                text = session.userName.ifBlank { if (session.loggedIn) session.account else "未登录" },
+                text = shownName.ifBlank { if (session.loggedIn) session.account else "未登录" },
                 fontSize = Type.display,
                 fontWeight = FontWeight.SemiBold,
                 color = ink.strong,
@@ -181,6 +190,66 @@ fun ProfileScreen(deps: ProfileDeps, onBack: () -> Unit) {
                 } else {
                     LoadWhy(why ?: "资料没拉到。", needsLogin = !session.loggedIn,
                         onLogin = { scope.launch { deps.session.leaveBrowsing() } })
+                }
+            }
+
+            // 本机自定义显示 ID 与头像：只存本机，不改学校账号资料
+            if (deps.identity != null) {
+                Spacer(Modifier.height(Gap.xl))
+                Sheet {
+                    Column(Modifier.fillMaxWidth()) {
+                        Text("自定义显示 ID", fontSize = Type.body, fontWeight = FontWeight.Medium, color = ink.strong)
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            "只保存在本机，首页问候和「我的」优先显示它；不改学校账号的真实姓名。",
+                            fontSize = Type.micro, color = ink.faint,
+                        )
+                        Spacer(Modifier.height(Gap.sm))
+                        MiuixTextField(
+                            value = idDraft,
+                            onValueChange = { idDraft = it.take(16) },
+                            label = "显示 ID（留空用真实姓名）",
+                            useLabelAsPlaceholder = true,
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Spacer(Modifier.height(Gap.sm))
+                        Row(Modifier.fillMaxWidth()) {
+                            Box(
+                                Modifier.weight(1f).height(40.dp)
+                                    .background(MaterialTheme.colorScheme.primary, Radius.field)
+                                    .pressClick {
+                                        scope.launch { deps.identity.saveDisplayId(idDraft) }
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text("保存", fontSize = Type.body, fontWeight = FontWeight.Medium,
+                                    color = androidx.compose.ui.graphics.Color.White)
+                            }
+                            Spacer(Modifier.width(Gap.sm))
+                            Box(
+                                Modifier.weight(1f).height(40.dp)
+                                    .background(ink.offFill, Radius.field)
+                                    .pressClick { avatar?.pick?.invoke() },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text("换头像", fontSize = Type.body, fontWeight = FontWeight.Medium, color = ink.strong)
+                            }
+                        }
+                        if (customId.isNotBlank() || avatarPresent) {
+                            Spacer(Modifier.height(Gap.sm))
+                            Text(
+                                "恢复默认（清除自定义 ID 与头像）",
+                                fontSize = Type.meta,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.pressClick(shrink = false) {
+                                    scope.launch { deps.identity.clear() }
+                                    idDraft = ""
+                                    avatar?.clear?.invoke()
+                                }.padding(vertical = Gap.xs),
+                            )
+                        }
+                    }
                 }
             }
 
