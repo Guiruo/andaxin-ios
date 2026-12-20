@@ -72,6 +72,12 @@ fun AboutScreen(
                 Text("让安小信变大", fontSize = Type.meta, color = ink.muted)
                 Spacer(Modifier.height(2.dp))
                 Text(
+                    "基于 linjianwuovo 的开源项目安大信（Apache-2.0）重构界面",
+                    fontSize = Type.micro,
+                    color = ink.faint,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
                     // 连点十下的入口在这一行上：字号、颜色都不给它特殊待遇，看不出来是按钮才对
                     text = "v" + BriefEnv.versionName,
                     fontSize = Type.meta,
