@@ -318,10 +318,10 @@ private fun two(v: Float): String {
 
 private val ACCENTS = listOf(
     "跟随" to "",
-    "蓝" to "#2563EB",
-    "青" to "#0D9488",
+    "天蓝" to "#007AFF",
+    "青" to "#0E9F8F",
     "琥珀" to "#B45309",
-    "紫" to "#7C3AED",
+    "雾蓝" to "#6FA3DC",
     "玫红" to "#E5484D",
 )
 
