@@ -521,13 +521,13 @@ private fun CourseCell(slot: TimetableSlot, span: Int, now: Boolean, rowH: Dp, s
 private val COURSE_COLORS = listOf(
     Color(0xFF0F766E), // 墨绿
     Color(0xFFB45309), // 琥珀
-    Color(0xFF1D4ED8), // 蓝
+    Color(0xFF0A84FF), // 蓝
     Color(0xFFBE123C), // 玫红
     Color(0xFF15803D), // 绿
-    Color(0xFF6D28D9), // 紫
+    Color(0xFF7FA8DC), // 雾蓝
     Color(0xFF0E7490), // 青
     Color(0xFFA16207), // 赭
-    Color(0xFF4338CA), // 靛
+    Color(0xFF5E8FD6), // 钢蓝
     Color(0xFF9D174D), // 洋红
     Color(0xFF4D7C0F), // 橄榄
     Color(0xFF475569), // 石板
