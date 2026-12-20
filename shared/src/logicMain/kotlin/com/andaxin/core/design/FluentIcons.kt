@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 enum class FluentGlyph {
     Home, Calendar, Mail, Megaphone, Person,
     Sport, Dorm, Card, Wrench, Book, Check, Grid,
+    Todo, Play, People, Medal, Badge, Sprout, Pin, History, Sliders, Info,
 }
 
 @Composable
@@ -145,6 +146,102 @@ fun FluentIcon(
                 roundRect(13f, 4f, 7f, 7f, 2f)
                 roundRect(4f, 13f, 7f, 7f, 2f)
                 roundRect(13f, 13f, 7f, 7f, 2f)
+            }
+            FluentGlyph.Todo -> {
+                // 清单板：板身 + 顶部夹子 + 对勾与两行字
+                roundRect(5.5f, 4.5f, 13f, 16f, 2.5f)
+                roundRect(9f, 3f, 6f, 3.5f, 1.5f)
+                path { m(8.5f, 11.5f); l(10.2f, 13.2f); l(13.5f, 9.8f) }
+                line(15f, 11.5f, 16.5f, 11.5f)
+                line(8.5f, 16.5f, 15.5f, 16.5f)
+            }
+            FluentGlyph.Play -> {
+                // 屏幕 + 播放三角（AI 课堂录播）
+                roundRect(3.5f, 5f, 17f, 13f, 2.5f)
+                path { m(10.5f, 9f); l(15.5f, 11.5f); l(10.5f, 14f); l(10.5f, 9f) }
+                line(9f, 21f, 15f, 21f)
+            }
+            FluentGlyph.People -> {
+                // 双人：前一位完整，后一位只露头与肩
+                circle(9.5f, 8.5f, 3.5f)
+                path {
+                    m(3.5f, 20.5f)
+                    cubicTo(3.5f * u, 16.8f * u, 6f * u, 15f * u, 9.5f * u, 15f * u)
+                    cubicTo(13f * u, 15f * u, 15.5f * u, 16.8f * u, 15.5f * u, 20.5f * u)
+                }
+                path {
+                    m(15.8f, 5.6f)
+                    cubicTo(17.8f * u, 5.2f * u, 19.8f * u, 6.8f * u, 19.8f * u, 9f * u)
+                    cubicTo(19.8f * u, 10.8f * u, 18.6f * u, 12.2f * u, 17f * u, 12.6f * u)
+                    m(17.5f, 15.8f)
+                    cubicTo(19.3f * u, 16.6f * u, 20.5f * u, 18.2f * u, 20.5f * u, 20.5f * u)
+                }
+            }
+            FluentGlyph.Medal -> {
+                // 奖章：圆章 + 章心星点 + 两条缎带
+                circle(12f, 9.5f, 5.5f)
+                drawCircle(color, 1.3f * u, p(12f, 9.5f))
+                path {
+                    m(8.8f, 14f); l(7f, 20.5f); l(10.5f, 18.8f); l(12f, 20.8f)
+                    m(15.2f, 14f); l(17f, 20.5f); l(13.5f, 18.8f); l(12f, 20.8f)
+                }
+            }
+            FluentGlyph.Badge -> path {
+                // 五角星徽章（素质学分）
+                m(12f, 3.8f); l(14.5f, 9.2f); l(20.3f, 9.8f); l(15.9f, 13.7f)
+                l(17.3f, 19.4f); l(12f, 16.3f); l(6.7f, 19.4f); l(8.1f, 13.7f)
+                l(3.7f, 9.8f); l(9.5f, 9.2f); l(12f, 3.8f)
+            }
+            FluentGlyph.Sprout -> {
+                // 幼苗：茎 + 两片叶（劳动教育）
+                path {
+                    m(12f, 21f); l(12f, 12f)
+                    m(12f, 12f)
+                    cubicTo(12f * u, 8.5f * u, 9.5f * u, 6f * u, 5.5f * u, 5.8f * u)
+                    cubicTo(5.8f * u, 9.8f * u, 8.2f * u, 12f * u, 12f * u, 12f * u)
+                    m(12f, 10f)
+                    cubicTo(12f * u, 6.8f * u, 14.2f * u, 4.8f * u, 18f * u, 4.6f * u)
+                    cubicTo(17.8f * u, 8.4f * u, 15.6f * u, 10.2f * u, 12f * u, 10f * u)
+                }
+                line(7f, 21f, 17f, 21f)
+            }
+            FluentGlyph.Pin -> {
+                // 定位针（离返校）
+                path {
+                    m(12f, 21f)
+                    cubicTo(12f * u, 21f * u, 5.5f * u, 15.5f * u, 5.5f * u, 10.5f * u)
+                    cubicTo(5.5f * u, 6.8f * u, 8.4f * u, 4f * u, 12f * u, 4f * u)
+                    cubicTo(15.6f * u, 4f * u, 18.5f * u, 6.8f * u, 18.5f * u, 10.5f * u)
+                    cubicTo(18.5f * u, 15.5f * u, 12f * u, 21f * u, 12f * u, 21f * u)
+                }
+                circle(12f, 10.5f, 2.6f)
+            }
+            FluentGlyph.History -> {
+                // 时钟 + 回溯箭头（运动记录）
+                path {
+                    m(5.2f, 6.2f)
+                    cubicTo(7f * u, 4.2f * u, 9.6f * u, 3.2f * u, 12.4f * u, 3.4f * u)
+                    cubicTo(17.2f * u, 3.8f * u, 20.6f * u, 7.6f * u, 20.6f * u, 12.4f * u)
+                    cubicTo(20.6f * u, 17.4f * u, 16.8f * u, 21f * u, 12f * u, 21f * u)
+                    cubicTo(7.2f * u, 21f * u, 3.4f * u, 17.4f * u, 3.4f * u, 12.4f * u)
+                    cubicTo(3.4f * u, 10.4f * u, 4f * u, 8.4f * u, 5.2f * u, 6.8f * u)
+                }
+                path { m(3.6f, 3.8f); l(5.2f, 6.8f); l(8.2f, 5.6f) }
+                path { m(12f, 8f); l(12f, 12.4f); l(15.2f, 14.2f) }
+            }
+            FluentGlyph.Sliders -> {
+                // 三根调节滑杆（主题/材质）
+                line(4f, 7f, 20f, 7f)
+                line(4f, 12f, 20f, 12f)
+                line(4f, 17f, 20f, 17f)
+                circle(9f, 7f, 2.3f)
+                circle(15.5f, 12f, 2.3f)
+                circle(7.5f, 17f, 2.3f)
+            }
+            FluentGlyph.Info -> {
+                circle(12f, 12f, 8.5f)
+                drawCircle(color, 1.3f * u, p(12f, 8f))
+                line(12f, 11.5f, 12f, 16.5f)
             }
         }
     }
