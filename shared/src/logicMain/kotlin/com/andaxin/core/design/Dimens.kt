@@ -8,9 +8,9 @@ import androidx.compose.ui.unit.sp
 
 /** 圆角四档：小容器 / 输入框与中卡 / 主卡与大按钮 / 胶囊。 */
 object Radius {
-    val Tag = 8.dp
-    val Field = 12.dp
-    val Card = 16.dp
+    val Tag = 10.dp
+    val Field = 14.dp
+    val Card = 20.dp
     val Pill = 20.dp
 
     val tag = RoundedCornerShape(Tag)
@@ -30,7 +30,7 @@ object Gap {
     val xxl: Dp = 32.dp
 
     /** 左右边距：整屏统一，改这一处 */
-    val screen: Dp = 18.dp
+    val screen: Dp = 20.dp
 
     /**
      * 悬浮底栏让出来的那条尾巴（再加系统导航条的高度，见 shell 的 ShelfTail）。
@@ -51,7 +51,7 @@ object Gap {
  * 正文段落 [body]、次要信息/右栏值 [meta]、说明与免责 [micro]。
  */
 object Type {
-    val display = 22.sp
+    val display = 24.sp
     val num = 26.sp
     val title = 16.sp
     val body = 14.sp
@@ -92,16 +92,16 @@ object Type {
 /** 节奏：卡片内边距、行高、卡与卡之间、区块与区块之间。 */
 object Rhythm {
     /** 卡里左右上下的留白。原来跟着 Gap.lg=16，一行五个字时显得空。 */
-    val cardPad = 14.dp
+    val cardPad = 16.dp
 
     /** 一行的上下内边距（列表行、键值行都用它）。 */
     val rowV = 11.dp
 
     /** 卡与卡之间：以前各处 12/16/24 混着来，看着像没排过。 */
-    val cardGap = 8.dp
+    val cardGap = 12.dp
 
     /** 一个区块和下一个区块之间。 */
-    val sectionGap = 18.dp
+    val sectionGap = 22.dp
 
     /** 右栏（值、状态）最多占的宽度比例：超过它就把左边主文字挤成竖排了。 */
     const val rightMax = 0.42f

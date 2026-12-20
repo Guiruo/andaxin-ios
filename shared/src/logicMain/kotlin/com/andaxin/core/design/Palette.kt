@@ -9,11 +9,11 @@ import androidx.compose.ui.graphics.Color
 object Palette {
 
     // 亮色：三层底 + 墨
-    val Paper = Color(0xFFF4F6F9)
-    val Cream = Color(0xFFFAFBFD)
+    val Paper = Color(0xFFF2F5F9)
+    val Cream = Color(0xFFFBFCFE)
     val Card = Color(0xFFFFFFFF)
-    val Sand = Color(0xFFEDF0F5)
-    val SandDeep = Color(0xFFDCE1E9)
+    val Sand = Color(0xFFE7EDF4)
+    val SandDeep = Color(0xFFD3DCE7)
     val Hairline = Color(0x0F000000)
 
     /*
@@ -31,11 +31,11 @@ object Palette {
     val InkGhost = Color(0xFF878D97)
 
     // 暗色
-    val NightPaper = Color(0xFF0E1116)
-    val NightCream = Color(0xFF11151B)
-    val NightCard = Color(0xFF161A21)
-    val NightSand = Color(0xFF21262F)
-    val NightSandDeep = Color(0xFF2C323C)
+    val NightPaper = Color(0xFF10141B)
+    val NightCream = Color(0xFF131922)
+    val NightCard = Color(0xFF1A212C)
+    val NightSand = Color(0xFF232C39)
+    val NightSandDeep = Color(0xFF303B4A)
     /** 夜间那张校园卡：白天用 #2563EB 整块饱和蓝，在黑底上是一块刺眼的灯板，压深一档。 */
     val NightCardBlue = Color(0xFF1E2F5C)
     val NightHairline = Color(0x14FFFFFF)
@@ -50,9 +50,9 @@ object Palette {
     val NightInkGhost = Color(0xFF5C636F)
 
     // 语义色：亮/暗各一档，soft 是同一色的低透明版，用来做底色而不是描边
-    val Blue = Color(0xFF2563EB)
-    val BlueSoft = Color(0x1F2563EB)
-    val BlueGlow = Color(0x142563EB)
+    val Blue = Color(0xFF0067C0)
+    val BlueSoft = Color(0x1F0067C0)
+    val BlueGlow = Color(0x140067C0)
     val Teal = Color(0xFF0D9488)
     val TealSoft = Color(0x1A0D9488)
     val Amber = Color(0xFFF59E0B)
@@ -65,21 +65,21 @@ object Palette {
      */
     val TealInk = Color(0xFF007C70)
     val AmberInk = Color(0xFFAD5600)
-    val Violet = Color(0xFF8B5CF6)
-    val VioletSoft = Color(0x1A8B5CF6)
+    val Violet = Color(0xFF5B7DB1)
+    val VioletSoft = Color(0x1A5B7DB1)
     val Slate = Color(0xFF64748B)
     val SlateSoft = Color(0x1A64748B)
     /** 报错文字、失败状态都吃这颗。原来是 #E5484D，纸色上 3.61:1，写小字不合格 → 压到 4.73。 */
     val Rose = Color(0xFFCC333A)
 
-    val NightBlue = Color(0xFF7AA2FF)
-    val NightBlueSoft = Color(0x337AA2FF)
+    val NightBlue = Color(0xFF6CB8F5)
+    val NightBlueSoft = Color(0x336CB8F5)
     val NightTeal = Color(0xFF4FD1C5)
     val NightTealSoft = Color(0x334FD1C5)
     val NightAmber = Color(0xFFFBBF24)
     val NightAmberSoft = Color(0x33FBBF24)
-    val NightViolet = Color(0xFFB79CFF)
-    val NightVioletSoft = Color(0x33B79CFF)
+    val NightViolet = Color(0xFF9DB8DD)
+    val NightVioletSoft = Color(0x339DB8DD)
     val NightSlate = Color(0xFF94A3B8)
     val NightSlateSoft = Color(0x3394A3B8)
     val NightRose = Color(0xFFFF8080)
