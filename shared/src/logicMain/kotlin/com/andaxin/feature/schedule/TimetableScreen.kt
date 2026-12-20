@@ -361,7 +361,17 @@ private fun Grid(
         (1..7).filter { it in busy || it == today }
     }
 
-    Row(Modifier.fillMaxWidth()) {
+    Row(
+        Modifier.fillMaxWidth()
+            .clip(Radius.card)
+            .background(
+                if (ink.dark) Color.White.copy(alpha = 0.05f)
+                else Color.White.copy(alpha = 0.55f),
+                Radius.card,
+            )
+            .border(0.5.dp, ink.hairline, Radius.card)
+            .padding(horizontal = 6.dp, vertical = 8.dp),
+    ) {
         // 左列：先垫一个和星期头等高的占位，节次才对得齐 —— 这一处就是原来错位的根
         Column(Modifier.width(GUTTER.dp)) {
             Spacer(Modifier.height(HEADER_HEIGHT.dp))
@@ -382,7 +392,17 @@ private fun Grid(
                         verticalArrangement = Arrangement.Top,
                     ) {
                         val on = periodNow == i + 1
-                        Text("${i + 1}", fontSize = Type.micro, color = if (on) accent else ink.faint)
+                        Box(
+                            Modifier.clip(Radius.pill)
+                                .background(if (on) accent.copy(alpha = 0.16f) else Color.Transparent)
+                                .padding(horizontal = 5.dp, vertical = 1.dp),
+                        ) {
+                            Text(
+                                "${i + 1}", fontSize = Type.micro,
+                                fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                                color = if (on) accent else ink.faint,
+                            )
+                        }
                         Text(start, fontSize = Type.tinier, color = ink.ghost)
                         LessonPeriods.endAt(i + 1)?.let { end ->
                             Text(end, fontSize = Type.tinier, color = ink.ghost)
@@ -401,7 +421,13 @@ private fun Grid(
                     .padding(horizontal = 1.dp),
             ) {
                 Column(
-                    Modifier.fillMaxWidth().height(HEADER_HEIGHT.dp),
+                    Modifier.fillMaxWidth().height(HEADER_HEIGHT.dp)
+                        .padding(horizontal = 3.dp, vertical = 2.dp)
+                        .clip(Radius.pill)
+                        .background(
+                            if (isToday) accent.copy(alpha = if (ink.dark) 0.22f else 0.14f)
+                            else Color.Transparent,
+                        ),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
@@ -428,10 +454,13 @@ private fun Grid(
                     Modifier
                         .fillMaxWidth()
                         .then(
-                            if (isToday) Modifier.background(
-                                accent.copy(alpha = if (ink.dark) 0.07f else 0.05f),
-                                Radius.tag,
-                            ) else Modifier
+                            if (isToday) Modifier
+                                .background(
+                                    accent.copy(alpha = if (ink.dark) 0.08f else 0.055f),
+                                    Radius.tag,
+                                )
+                                .border(0.5.dp, accent.copy(alpha = 0.22f), Radius.tag)
+                            else Modifier
                         ),
                 ) {
                     val list = byDay[day].orEmpty()
@@ -466,45 +495,50 @@ private fun Grid(
 /** 一门课一格。[span] 是连排几节，就占几行高。 */
 @Composable
 private fun CourseCell(slot: TimetableSlot, span: Int, now: Boolean, rowH: Dp, solid: Color) {
-    Column(
+    val ink = LocalInk.current
+    val accent = MaterialTheme.colorScheme.primary
+    Row(
         Modifier
             .fillMaxWidth()
             .height(rowH * span - 3.dp)
             .padding(horizontal = 1.5.dp, vertical = 1.5.dp)
-            .background(solid, Radius.tag)
-            // 正在上的那一节：实心块上用一圈白环点出来（蓝环压在蓝块上看不见）
+            .clip(Radius.tag)
+            // 通透玻璃色块：课程色只留一层淡染，底色透进来，不再实心饱和块
+            .background(solid.copy(alpha = if (ink.dark) 0.30f else 0.16f), Radius.tag)
             .border(
-                width = if (now) 2.dp else 0.dp,
-                color = if (now) Color.White.copy(alpha = 0.92f) else Color.Transparent,
+                width = if (now) 1.5.dp else 0.5.dp,
+                color = if (now) accent else solid.copy(alpha = if (ink.dark) 0.55f else 0.42f),
                 Radius.tag,
             )
             .padding(start = 4.dp, end = 3.dp, top = 3.dp, bottom = 2.dp),
     ) {
-        Text(
-            text = slot.course,
-            fontSize = Type.tiny,
-            fontWeight = FontWeight.Medium,
-            color = Color.White,
-            // 三节往上的块高出一大截，课名多给一行（"大学生心理健康教育" 不再被掐断）
-            maxLines = if (span >= 3) 4 else if (span >= 2) 3 else 2,
-            lineHeight = Type.tinyLine,
-            overflow = TextOverflow.Ellipsis,
+        // 左侧一根细色标认课，正文用墨色保证小字可读
+        Box(
+            Modifier.width(3.dp).fillMaxHeight()
+                .clip(Radius.pill)
+                .background(solid.copy(alpha = if (ink.dark) 0.9f else 0.75f)),
         )
-        Spacer(Modifier.height(1.dp))
-        Text(
-            text = shortRoom(slot.room),
-            fontSize = Type.tinier,
-            color = Color.White.copy(alpha = 0.86f),
-            // 教室只给一行，而一列才五十几 dp ——「博雅A1区 102」这种就被掐成「博雅A1 …」，
-            // 块的下半截却空着一大片。让它按块高换行：两节两行、三节往上三行。
-            // 单节那一格反过来卡在一行：块高就那么多，再把字号档调大一点就要溢到块外面去了。
-            // （行宽不够是列宽定的，六列除屏幕宽，改不了；能改的是别浪费块里已有的高度。）
-            maxLines = if (span >= 3) 3 else if (span >= 2) 2 else 1,
-            lineHeight = Type.tinierLine,
-            overflow = TextOverflow.Ellipsis,
-        )
-        // 不再写"第 1-2 节"：块占几行本身已经说了这件事，而格子很窄，
-        // 多这一行就是把课名挤成"高等数…"的那只手（10-20 装机他嫌难看的就是这个）。
+        Spacer(Modifier.width(3.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = slot.course,
+                fontSize = Type.tiny,
+                fontWeight = FontWeight.SemiBold,
+                color = ink.strong,
+                maxLines = if (span >= 3) 4 else if (span >= 2) 3 else 2,
+                lineHeight = Type.tinyLine,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(1.dp))
+            Text(
+                text = shortRoom(slot.room),
+                fontSize = Type.tinier,
+                color = ink.muted,
+                maxLines = if (span >= 3) 3 else if (span >= 2) 2 else 1,
+                lineHeight = Type.tinierLine,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -519,18 +553,18 @@ private fun CourseCell(slot: TimetableSlot, span: Int, now: Boolean, rowH: Dp, s
  * 远看像同一门课的两个时间。
  */
 private val COURSE_COLORS = listOf(
-    Color(0xFF0F766E), // 墨绿
-    Color(0xFFB45309), // 琥珀
-    Color(0xFF0A84FF), // 蓝
-    Color(0xFFBE123C), // 玫红
-    Color(0xFF15803D), // 绿
+    Color(0xFF2E9BFF), // 天蓝
+    Color(0xFF14B8A6), // 青绿
+    Color(0xFFFF9F6E), // 暖橙
     Color(0xFF7FA8DC), // 雾蓝
-    Color(0xFF0E7490), // 青
-    Color(0xFFA16207), // 赭
-    Color(0xFF5E8FD6), // 钢蓝
-    Color(0xFF9D174D), // 洋红
-    Color(0xFF4D7C0F), // 橄榄
-    Color(0xFF475569), // 石板
+    Color(0xFF5BC8A8), // 薄荷
+    Color(0xFFF2B84B), // 柔金
+    Color(0xFF8FB8E8), // 晴空
+    Color(0xFFEF8FA8), // 柔粉
+    Color(0xFF6EC6D8), // 湖蓝
+    Color(0xFFA8C686), // 嫩绿
+    Color(0xFFB8A8DC), // 淡雾紫蓝
+    Color(0xFF94A3B8), // 石板
 )
 
 /*
