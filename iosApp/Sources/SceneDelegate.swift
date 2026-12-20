@@ -188,6 +188,22 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
     }
 
+    /// 选中格底下那颗浅色胶囊：天蓝 13% 透明的圆角块，系统会把它拉伸贴到选中格后面。
+    /// 用可拉伸图（resizableImage 锁四角）免得不同格宽下圆角被拉变形。
+    private static func selectionCapsule(color: UIColor) -> UIImage {
+        let size = CGSize(width: 58, height: 38)
+        let image = UIGraphicsImageRenderer(size: size).image { _ in
+            color.withAlphaComponent(0.13).setFill()
+            UIBezierPath(
+                roundedRect: CGRect(origin: .zero, size: size),
+                cornerRadius: size.height / 2
+            ).fill()
+        }
+        return image.resizableImage(
+            withCapInsets: UIEdgeInsets(top: 19, left: 29, bottom: 19, right: 29)
+        )
+    }
+
     /// 五格底栏：标题跟 Android 那五格一致；图标用系统 SF Symbols（不再等美术出图）。
     private func makeTabs(_ g: IosAppGraph) -> UITabBarController {
         let tabs = UITabBarController()
@@ -208,15 +224,30 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             let icon = FluentTabIcon.image(glyph)
             vc.tabBarItem = UITabBarItem(title: title, image: icon, selectedImage: icon)
         }
-        // 底栏玻璃外观：雾蓝半透明 + 发丝描边，选中 WinUI 蓝、未选中中性灰。
+        // 底栏浮起液态玻璃：高透明毛玻璃 + 发丝描边，选中清透系统天蓝、未选中中性灰，
+        // 选中格底下垫一颗浅色胶囊高亮（CampusGlass 那种通透感）。
         // 只设 tint 与 appearance，不碰 isTranslucent（见下方注释，那会压掉浮起液态玻璃）。
-        tabs.tabBar.tintColor = UIColor(red: 0.0, green: 0.404, blue: 0.753, alpha: 1) // #0067C0
+        let skyBlue = UIColor(red: 0.0, green: 0.478, blue: 1.0, alpha: 1) // iOS 系统蓝 #007AFF
+        tabs.tabBar.tintColor = skyBlue
         tabs.tabBar.unselectedItemTintColor = UIColor.secondaryLabel
         let barAppearance = UITabBarAppearance()
         barAppearance.configureWithDefaultBackground()
         barAppearance.backgroundEffect = UIBlurEffect(style: .systemUltraThinMaterial)
-        barAppearance.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.55)
-        barAppearance.shadowColor = UIColor.separator.withAlphaComponent(0.35)
+        barAppearance.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.32)
+        barAppearance.shadowColor = UIColor.separator.withAlphaComponent(0.22)
+        // 选中态：图标/文字天蓝，底下浅胶囊；未选中保持中性灰。三套排版（堆叠/横排/紧凑）一起设，
+        // 不然横屏或大字号下会有一套漏回系统默认色。
+        for itemAppearance in [
+            barAppearance.stackedLayoutAppearance,
+            barAppearance.inlineLayoutAppearance,
+            barAppearance.compactInlineLayoutAppearance,
+        ] {
+            itemAppearance.selected.iconColor = skyBlue
+            itemAppearance.selected.titleTextAttributes = [.foregroundColor: skyBlue]
+            itemAppearance.normal.iconColor = UIColor.secondaryLabel
+            itemAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor.secondaryLabel]
+        }
+        barAppearance.selectionIndicatorImage = Self.selectionCapsule(color: skyBlue)
         tabs.tabBar.standardAppearance = barAppearance
         tabs.tabBar.scrollEdgeAppearance = barAppearance
 
