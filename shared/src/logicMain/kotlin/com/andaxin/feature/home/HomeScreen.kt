@@ -111,9 +111,9 @@ enum class HeroArt { Dawn, Dusk, Night }
  * 不然缩略图画得好看、选完首页却是另一块，等于骗人。
  */
 fun heroBrush(art: HeroArt): Brush = when (art) {
-    HeroArt.Dawn -> Brush.linearGradient(listOf(Color(0xFF59A0FF), Color(0xFF2F6BFF)))
-    HeroArt.Dusk -> Brush.linearGradient(listOf(Color(0xFF7C5CFF), Color(0xFF2A3AA8)))
-    HeroArt.Night -> Brush.linearGradient(listOf(Color(0xFF2B3A72), Color(0xFF0E1633)))
+    HeroArt.Dawn -> Brush.linearGradient(listOf(Color(0xFF8ECFFF), Color(0xFF3D9BFF)))
+    HeroArt.Dusk -> Brush.linearGradient(listOf(Color(0xFFFFC98A), Color(0xFFFF9E7A)))
+    HeroArt.Night -> Brush.linearGradient(listOf(Color(0xFF33415E), Color(0xFF141B2A)))
 }
 
 /**
@@ -545,9 +545,9 @@ private fun NextClassCard(slot: TimetableSlot, nowMinute: Int, dark: Boolean, mo
 
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
     val bg = if (dark) {
-        Brush.linearGradient(listOf(Palette.NightCardBlue, Color(0xFF16213F)))
+        Brush.linearGradient(listOf(Palette.NightCardBlue, Color(0xFF16283F)))
     } else {
-        Brush.linearGradient(listOf(Color(0xFF0A74D6), Color(0xFF005A9E)))
+        Brush.linearGradient(listOf(Color(0xFF2E9BFF), Color(0xFF007AFF)))
     }
     Row(
         modifier
