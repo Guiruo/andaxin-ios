@@ -43,7 +43,10 @@ import com.andaxin.core.concurrency.currentHour
 import com.andaxin.core.concurrency.nowMillis
 import com.andaxin.core.design.MascotBall
 import kotlinx.coroutines.launch
+import com.andaxin.core.design.FluentGlyph
+import com.andaxin.core.design.FluentIcon
 import com.andaxin.core.design.Gap
+import com.andaxin.core.design.Radius
 import com.andaxin.core.design.LocalInk
 import com.andaxin.core.design.Palette
 import com.andaxin.core.design.Rhythm
@@ -450,10 +453,31 @@ fun HomeScreen(deps: HomeDeps, open: (String) -> Unit = {}, modifier: Modifier =
                 horizontalArrangement = Arrangement.spacedBy(Gap.sm),
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
             ) {
-                listOf("运动" to "sport", "查寝" to "dorm",
-                    "校园卡" to "card", "报修" to "repair",
-                    "AI 课堂" to "aiclass", "待办" to "affair", "第二课堂" to "dekt")
-                    .forEach { (name, at) -> Chip(name, picked = false) { open(at) } }
+                listOf(
+                    Triple("运动", "sport", FluentGlyph.Sport),
+                    Triple("查寝", "dorm", FluentGlyph.Dorm),
+                    Triple("校园卡", "card", FluentGlyph.Card),
+                    Triple("报修", "repair", FluentGlyph.Wrench),
+                    Triple("AI 课堂", "aiclass", FluentGlyph.Book),
+                    Triple("待办", "affair", FluentGlyph.Check),
+                    Triple("第二课堂", "dekt", FluentGlyph.Grid),
+                ).forEach { (name, at, glyph) ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .pressClick { open(at) }
+                            .background(ink.offFill, Radius.pill)
+                            .padding(horizontal = Gap.md, vertical = Gap.sm),
+                    ) {
+                        FluentIcon(
+                            glyph,
+                            color = MaterialTheme.colorScheme.primary,
+                            size = 18.dp,
+                        )
+                        Spacer(Modifier.width(Gap.xs))
+                        Text(name, fontSize = Type.meta, color = ink.body)
+                    }
+                }
             }
 
             /*
@@ -523,7 +547,7 @@ private fun NextClassCard(slot: TimetableSlot, nowMinute: Int, dark: Boolean, mo
     val bg = if (dark) {
         Brush.linearGradient(listOf(Palette.NightCardBlue, Color(0xFF16213F)))
     } else {
-        Brush.linearGradient(listOf(Color(0xFF2F6BFF), Color(0xFF1E44C9)))
+        Brush.linearGradient(listOf(Color(0xFF0A74D6), Color(0xFF005A9E)))
     }
     Row(
         modifier
