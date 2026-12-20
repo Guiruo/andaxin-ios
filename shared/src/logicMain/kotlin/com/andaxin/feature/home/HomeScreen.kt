@@ -51,6 +51,7 @@ import com.andaxin.core.design.LocalInk
 import com.andaxin.core.design.Palette
 import com.andaxin.core.design.Rhythm
 import com.andaxin.core.design.Type
+import com.andaxin.core.settings.IdentityStore
 import com.andaxin.core.schedule.LessonPeriods
 import com.andaxin.core.schedule.shortRoom
 import com.andaxin.core.store.Session
@@ -133,6 +134,8 @@ class HomeDeps(
     val loadExtras: suspend () -> Result<HomeExtras>,
     /** 「待办事务」四个数各走各的列表口（app = affairList/toReadList/myAffairList/handledList）。 */
     val todoFeeds: List<ListSource>,
+    /** 本机自定义显示 ID。null = 这一端没接，问候用校方姓名。 */
+    val identity: IdentityStore? = null,
 )
 
 @Composable
@@ -251,7 +254,8 @@ fun HomeScreen(deps: HomeDeps, open: (String) -> Unit = {}, modifier: Modifier =
              * 问候语是服务端给的（`notReadCount.do` 的 `date`，现打对过），我们只在后面接一个名字。
              * 名字太长（少数民族姓名、英文名）就不接：那一行会折成两行，问候语就不像问候语了。
              */
-            val name = session.userName.trim()
+            val customId = deps.identity?.displayId?.collectAsState("")?.value.orEmpty()
+            val name = customId.ifBlank { session.userName }.trim()
             /*
              * 折叠大标题（照他发的那份规范）：静止 28sp，往上滚最多 60dp 收到 18sp；
              * 周次那行跟着淡出。没有做"缩到中间顶栏"那一半 —— 我们这屏没有独立顶栏，
@@ -287,7 +291,7 @@ fun HomeScreen(deps: HomeDeps, open: (String) -> Unit = {}, modifier: Modifier =
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
                             text = (d?.greeting ?: "…") +
-                                if (session.loggedIn && name.length in 2..4) "，$name" else "",
+                                if (session.loggedIn && name.length in 1..8) "，$name" else "",
                             fontSize = titleSize,
                             fontWeight = FontWeight.SemiBold,
                             color = ink.strong,
