@@ -78,9 +78,9 @@ private val DAYS = listOf("周一", "周二", "周三", "周四", "周五", "周
  * 深色下提亮为 Fluent 夜间 accent #4CC2FF 保证对比度。
  */
 private fun winAccent(dark: Boolean) = if (dark) Color(0xFF4CC2FF) else Color(0xFF0067C0)
-private fun winCard(dark: Boolean) = if (dark) Color(0xFF2C2C2C) else Color(0xFFFBFBFB)
-private fun winLayer(dark: Boolean) = if (dark) Color(0xFF202020) else Color(0xFFF3F3F3)
-private fun winStroke(dark: Boolean) = if (dark) Color(0xFF3A3A3A) else Color(0xFFE5E5E5)
+private fun winCard(dark: Boolean) = if (dark) Color(0xFF2C2C2C) else Color.White
+private fun winLayer(dark: Boolean) = if (dark) Color(0xFF1F1F1F) else Color(0xFFFAFAFA)
+private fun winStroke(dark: Boolean) = if (dark) Color(0xFF333333) else Color(0xFFEBEBEB)
 private val WinRadius = RoundedCornerShape(8.dp)
 private val WinRadiusSm = RoundedCornerShape(6.dp)
 
@@ -490,49 +490,39 @@ private fun Grid(
 @Composable
 private fun CourseCell(slot: TimetableSlot, span: Int, now: Boolean, rowH: Dp, solid: Color) {
     val ink = LocalInk.current
-    val accent = winAccent(ink.dark)
-    Row(
+    // Outlook 日历式：整格填 Fluent accent 色，白字；深色下略降饱和（压一层透明度）
+    val fill = if (ink.dark) solid.copy(alpha = 0.82f) else solid
+    Column(
         Modifier
             .fillMaxWidth()
             .height(rowH * span - 3.dp)
             .padding(horizontal = 1.5.dp, vertical = 1.5.dp)
             .clip(WinRadiusSm)
-            // WinUI SettingsCard 感：实色分层卡 + 发丝描边，颜色只走左侧 accent 色条
-            .background(if (now) accent.copy(alpha = if (ink.dark) 0.18f else 0.08f) else winCard(ink.dark), WinRadiusSm)
-            .border(
-                width = if (now) 1.5.dp else 1.dp,
-                color = if (now) accent else winStroke(ink.dark),
-                WinRadiusSm,
+            .background(fill, WinRadiusSm)
+            .then(
+                if (now) Modifier.border(2.dp, if (ink.dark) Color.White else winAccent(false), WinRadiusSm)
+                else Modifier
             )
-            .padding(start = 4.dp, end = 3.dp, top = 3.dp, bottom = 2.dp),
+            .padding(horizontal = 6.dp, vertical = 5.dp),
     ) {
-        // 左侧一根细色标认课，正文用墨色保证小字可读
-        Box(
-            Modifier.width(3.dp).fillMaxHeight()
-                .clip(RoundedCornerShape(2.dp))
-                .background(solid),
+        Text(
+            text = slot.course,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = Color.White,
+            maxLines = if (span >= 3) 4 else if (span >= 2) 3 else 2,
+            lineHeight = 14.sp,
+            overflow = TextOverflow.Ellipsis,
         )
-        Spacer(Modifier.width(3.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = slot.course,
-                fontSize = Type.tiny,
-                fontWeight = FontWeight.SemiBold,
-                color = ink.strong,
-                maxLines = if (span >= 3) 4 else if (span >= 2) 3 else 2,
-                lineHeight = Type.tinyLine,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(1.dp))
-            Text(
-                text = shortRoom(slot.room),
-                fontSize = Type.tinier,
-                color = ink.muted,
-                maxLines = if (span >= 3) 3 else if (span >= 2) 2 else 1,
-                lineHeight = Type.tinierLine,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = shortRoom(slot.room),
+            fontSize = 10.sp,
+            color = Color.White.copy(alpha = 0.85f),
+            maxLines = if (span >= 3) 3 else if (span >= 2) 2 else 1,
+            lineHeight = 12.sp,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
